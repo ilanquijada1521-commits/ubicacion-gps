@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compartir ubicación GPS</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  text-align: center;
+  padding: 25px;
+}
+
+.contenedor {
+  background: white;
+  max-width: 420px;
+  margin: 30px auto;
+  padding: 25px;
+  border-radius: 15px;
+}
+
+button {
+  padding: 14px;
+  margin: 8px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  background: #1976d2;
+  cursor: pointer;
+}
+
+.detener {
+  background: #c62828;
+}
+
+#resultado {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+  <h2>📍 Compartir mi ubicación</h2>
+
+  <p>
+    Autoriza el acceso a tu GPS para compartir
+    tu ubicación mientras mantengas activo el servicio.
+  </p>
+
+  <button onclick="iniciar()">
+    Iniciar ubicación
+  </button>
+
+  <button class="detener" onclick="detener()">
+    Detener ubicación
+  </button>
+
+  <div id="resultado">
+    Esperando autorización...
+  </div>
+</div>
+
+<script>
+let seguimiento = null;
+
+function iniciar() {
+
+  const resultado = document.getElementById("resultado");
+
+  if (!navigator.geolocation) {
+    resultado.innerHTML = "Tu navegador no admite GPS.";
+    return;
+  }
+
+  if (seguimiento !== null) {
+    resultado.innerHTML = "El seguimiento ya está activo.";
+    return;
+  }
+
+  resultado.innerHTML = "Solicitando permiso de ubicación...";
+
+  seguimiento = navigator.geolocation.watchPosition(
+
+    function(posicion) {
+
+      const lat = posicion.coords.latitude;
+      const lon = posicion.coords.longitude;
+      const precision = posicion.coords.accuracy;
+
+      resultado.innerHTML = `
+        <h3>Ubicación actualizada</h3>
+        <p><b>Latitud:</b> ${lat}</p>
+        <p><b>Longitud:</b> ${lon}</p>
+        <p><b>Precisión:</b> ${precision.toFixed(1)} metros</p>
+        <a href="https://www.google.com/maps?q=${lat},${lon}"
+        target="_blank">Ver en Google Maps</a>
+        <p>Actualización: ${new Date().toLocaleTimeString()}</p>
+      `;
+    },
+
+    function(error) {
+      resultado.innerHTML = "No se pudo obtener la ubicación. Verifica los permisos del navegador.";
+      if (seguimiento !== null) {
+        navigator.geolocation.clearWatch(seguimiento);
+        seguimiento = null;
+      }
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 20000
+    }
+  );
+}
+
+function detener() {
+
+  if (seguimiento !== null) {
+    navigator.geolocation.clearWatch(seguimiento);
+    seguimiento = null;
+  }
+
+  document.getElementById("resultado").innerHTML =
+    "Has detenido el envío de tu ubicación.";
+}
+</script>
+
+</body>
+</html>
