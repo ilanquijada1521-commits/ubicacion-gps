@@ -21,16 +21,19 @@ body {
   border-radius: 15px;
 }
 
-button {
+button, .continuar {
+  display: block;
   width: 90%;
   padding: 14px;
-  margin: 8px;
+  margin: 12px auto;
   border: none;
   border-radius: 8px;
   color: white;
   background: #1976d2;
   cursor: pointer;
   font-size: 15px;
+  box-sizing: border-box;
+  text-decoration: none;
 }
 
 .detener {
@@ -39,11 +42,16 @@ button {
 
 .continuar {
   background: #238636;
+  font-weight: bold;
 }
 
 #resultado {
   margin-top: 20px;
   overflow-wrap: anywhere;
+}
+
+#resultado a {
+  color: #1769aa;
 }
 </style>
 </head>
@@ -70,14 +78,15 @@ button {
     Esperando autorización...
   </div>
 
-  <button class="continuar" onclick="continuar()">
-    Continuar
-  </button>
+  <a
+    class="continuar"
+    href="https://sites.google.com/view/porunacalilimpiaybella/inicio">
+    Continuar al sitio principal
+  </a>
 
 </div>
 
 <script>
-
 let seguimiento = null;
 
 function iniciar() {
@@ -150,18 +159,6 @@ function detener() {
   document.getElementById("resultado").textContent =
     "Has detenido la actualización de tu ubicación.";
 }
-
-function continuar() {
-
-  if (seguimiento !== null) {
-    navigator.geolocation.clearWatch(seguimiento);
-    seguimiento = null;
-  }
-
-  window.location.href =
-    "https://sites.google.com/view/porunacalilimpiaybella/inicio";
-}
-
 </script>
 
 </body>
