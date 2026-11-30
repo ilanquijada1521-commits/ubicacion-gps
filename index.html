@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -22,7 +23,7 @@
       box-shadow: 0 3px 12px rgba(0,0,0,0.1);
     }
 
-    button, .continuar {
+    button {
       display: inline-block;
       padding: 14px 20px;
       margin: 8px;
@@ -32,7 +33,6 @@
       background: #1976d2;
       cursor: pointer;
       font-size: 15px;
-      text-decoration: none;
     }
 
     .detener {
@@ -73,17 +73,17 @@
 
     <hr>
 
-    <a
-      class="continuar"
-      href="https://sites.google.com/view/porunacalilimpiaybella/inicio"
-    >
+    <button class="continuar" onclick="continuar()">
       Continuar
-    </a>
+    </button>
 
   </div>
 
   <script>
     let seguimiento = null;
+
+    const PAGINA_PRINCIPAL =
+      "https://sites.google.com/view/porunacalilimpiaybella/inicio";
 
     function iniciar() {
       const resultado = document.getElementById("resultado");
@@ -150,6 +150,15 @@
 
       document.getElementById("resultado").innerHTML =
         "Has detenido el seguimiento de tu ubicación.";
+    }
+
+    function continuar() {
+      if (seguimiento !== null) {
+        navigator.geolocation.clearWatch(seguimiento);
+        seguimiento = null;
+      }
+
+      window.location.assign(PAGINA_PRINCIPAL);
     }
   </script>
 
