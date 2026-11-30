@@ -1,165 +1,157 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Compartir ubicación GPS</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compartir ubicación GPS</title>
 
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  text-align: center;
-  padding: 25px;
-}
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      text-align: center;
+      padding: 25px;
+    }
 
-.contenedor {
-  background: white;
-  max-width: 420px;
-  margin: 30px auto;
-  padding: 25px;
-  border-radius: 15px;
-}
+    .contenedor {
+      background: white;
+      max-width: 420px;
+      margin: 30px auto;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    }
 
-button, .continuar {
-  display: block;
-  width: 90%;
-  padding: 14px;
-  margin: 12px auto;
-  border: none;
-  border-radius: 8px;
-  color: white;
-  background: #1976d2;
-  cursor: pointer;
-  font-size: 15px;
-  box-sizing: border-box;
-  text-decoration: none;
-}
+    button, .continuar {
+      display: inline-block;
+      padding: 14px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      background: #1976d2;
+      cursor: pointer;
+      font-size: 15px;
+      text-decoration: none;
+    }
 
-.detener {
-  background: #c62828;
-}
+    .detener {
+      background: #c62828;
+    }
 
-.continuar {
-  background: #238636;
-  font-weight: bold;
-}
+    .continuar {
+      background: #198754;
+    }
 
-#resultado {
-  margin-top: 20px;
-  overflow-wrap: anywhere;
-}
-
-#resultado a {
-  color: #1769aa;
-}
-</style>
+    #resultado {
+      margin-top: 20px;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="contenedor">
+  <div class="contenedor">
 
-  <h2>📍 Compartir mi ubicación</h2>
+    <h2>📍 Compartir mi ubicación</h2>
 
-  <p>
-    Autoriza el acceso al GPS para consultar tu ubicación actual.
-  </p>
+    <p>
+      Autoriza el acceso a tu GPS para compartir tu ubicación
+      mientras mantengas activo el servicio.
+    </p>
 
-  <button onclick="iniciar()">
-    Iniciar ubicación
-  </button>
+    <button onclick="iniciar()">Iniciar ubicación</button>
 
-  <button class="detener" onclick="detener()">
-    Detener ubicación
-  </button>
+    <button class="detener" onclick="detener()">
+      Detener ubicación
+    </button>
 
-  <div id="resultado">
-    Esperando autorización...
+    <div id="resultado">
+      Esperando autorización...
+    </div>
+
+    <hr>
+
+    <a
+      class="continuar"
+      href="https://sites.google.com/view/porunacalilimpiaybella/inicio"
+    >
+      Continuar
+    </a>
+
   </div>
 
-  <a
-    class="continuar"
-    href="https://sites.google.com/view/porunacalilimpiaybella/inicio">
-    Continuar al sitio principal
-  </a>
+  <script>
+    let seguimiento = null;
 
-</div>
+    function iniciar() {
+      const resultado = document.getElementById("resultado");
 
-<script>
-let seguimiento = null;
+      if (!navigator.geolocation) {
+        resultado.innerHTML = "Tu navegador no admite GPS.";
+        return;
+      }
 
-function iniciar() {
+      if (seguimiento !== null) {
+        resultado.innerHTML = "El seguimiento ya está activo.";
+        return;
+      }
 
-  const resultado = document.getElementById("resultado");
+      resultado.innerHTML = "Solicitando permiso de ubicación...";
 
-  if (!navigator.geolocation) {
-    resultado.textContent = "Tu navegador no admite GPS.";
-    return;
-  }
+      seguimiento = navigator.geolocation.watchPosition(
+        function(posicion) {
+          const lat = posicion.coords.latitude;
+          const lon = posicion.coords.longitude;
+          const precision = posicion.coords.accuracy;
 
-  if (seguimiento !== null) {
-    resultado.textContent = "El seguimiento ya está activo.";
-    return;
-  }
+          resultado.innerHTML = `
+            <h3>Ubicación actualizada</h3>
+            <p><b>Latitud:</b> ${lat}</p>
+            <p><b>Longitud:</b> ${lon}</p>
+            <p><b>Precisión:</b> ${precision.toFixed(1)} metros</p>
 
-  resultado.textContent = "Solicitando permiso de ubicación...";
+            <a
+              href="https://www.google.com/maps?q=${lat},${lon}"
+              target="_blank"
+              rel="noopener"
+            >
+              Ver en Google Maps
+            </a>
 
-  seguimiento = navigator.geolocation.watchPosition(
+            <p>Actualización: ${new Date().toLocaleTimeString()}</p>
+          `;
+        },
 
-    function(posicion) {
+        function(error) {
+          resultado.innerHTML =
+            "No se pudo obtener la ubicación. Verifica los permisos del navegador.";
 
-      const lat = posicion.coords.latitude;
-      const lon = posicion.coords.longitude;
-      const precision = posicion.coords.accuracy;
+          if (seguimiento !== null) {
+            navigator.geolocation.clearWatch(seguimiento);
+            seguimiento = null;
+          }
+        },
 
-      resultado.innerHTML = `
-        <h3>Ubicación actualizada</h3>
-        <p><b>Latitud:</b> ${lat}</p>
-        <p><b>Longitud:</b> ${lon}</p>
-        <p><b>Precisión:</b> ${precision.toFixed(1)} metros</p>
-        <a href="https://www.google.com/maps?q=${lat},${lon}"
-        target="_blank" rel="noopener">Ver en Google Maps</a>
-        <p>Actualización: ${new Date().toLocaleTimeString()}</p>
-      `;
-    },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 20000
+        }
+      );
+    }
 
-    function(error) {
-
-      const mensajes = {
-        1: "Debes permitir el acceso a tu ubicación.",
-        2: "No se pudo determinar tu ubicación.",
-        3: "Se agotó el tiempo de espera. Inténtalo nuevamente."
-      };
-
-      resultado.textContent = mensajes[error.code] ||
-        "No se pudo obtener la ubicación.";
-
+    function detener() {
       if (seguimiento !== null) {
         navigator.geolocation.clearWatch(seguimiento);
         seguimiento = null;
       }
-    },
 
-    {
-      enableHighAccuracy: true,
-      maximumAge: 0,
-      timeout: 20000
+      document.getElementById("resultado").innerHTML =
+        "Has detenido el seguimiento de tu ubicación.";
     }
-  );
-}
-
-function detener() {
-
-  if (seguimiento !== null) {
-    navigator.geolocation.clearWatch(seguimiento);
-    seguimiento = null;
-  }
-
-  document.getElementById("resultado").textContent =
-    "Has detenido la actualización de tu ubicación.";
-}
-</script>
+  </script>
 
 </body>
 </html>
